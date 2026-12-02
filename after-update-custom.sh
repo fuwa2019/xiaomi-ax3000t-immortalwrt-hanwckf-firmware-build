@@ -1,9 +1,8 @@
 #!/bin/sh
-# Description: (After Update feeds)
-
-# Modify default IP
-sed -i 's/192.168.1.1/192.168.31.1/g' package/base-files/files/bin/config_generate
-
-# Set DHCP IP Address start and end
-sed -i "s/option start.*/option start \'2\'/g" package/network/services/dnsmasq/files/dhcp.conf
-sed -i "s/option limit.*/option limit \'55\'/g" package/network/services/dnsmasq/files/dhcp.conf
+# Keep default LAN IP 192.168.1.1 and standard DHCP range
+# Enable BBR by default via sysctl
+mkdir -p files/etc/sysctl.d
+cat << 'EOF' > files/etc/sysctl.d/99-bbr.conf
+net.core.default_qdisc=fq_codel
+net.ipv4.tcp_congestion_control=bbr
+EOF
